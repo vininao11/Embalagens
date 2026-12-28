@@ -120,7 +120,7 @@ footer{padding:56px 5vw 110px;display:flex;flex-wrap:wrap;gap:30px;justify-conte
 <button id="zap">Chamar no WhatsApp</button>
 
 <dialog id="adm" aria-label="Painel administrativo"><button class="alt" id="sair">Fechar painel</button>
-<form id="login"><h3>Entrar no painel</h3><input name="u" placeholder="Usuário" aria-label="Usuário" autocomplete="username" required><input name="s" type="password" placeholder="Senha" aria-label="Senha" required><button>Entrar</button></form>
+<form id="login"><h3>Entrar no painel</h3><input name="u" placeholder="Usuário" aria-label="Usuário" autocapitalize="none" spellcheck="false" autocomplete="username" required><input name="s" type="password" placeholder="Senha" aria-label="Senha" required><button>Entrar</button><p id="lm" role="alert"></p></form>
 <div id="panel" hidden><p>As alterações ficam salvas somente neste navegador.</p>
 <form id="fp"><h3>Cadastrar ou editar produto</h3><input type="hidden" name="i"><input name="n" placeholder="Nome do produto" aria-label="Nome" required><select name="c" aria-label="Categoria"></select><input name="v" placeholder="Tamanhos ou modelos, separados por vírgula" aria-label="Variações" required><input name="d" placeholder="Descrição" aria-label="Descrição"><input name="sku" placeholder="Código (SKU)" aria-label="SKU"><input name="pr" type="number" step="0.01" min="0" placeholder="Preço (vazio = sob consulta)" aria-label="Preço"><input name="po" type="number" step="0.01" min="0" placeholder="Preço promocional" aria-label="Preço promocional"><label>Foto <input name="f" type="file" accept="image/*"></label><label><input name="hi" type="checkbox">Destaque</label><label><input name="out" type="checkbox">Sem estoque</label><button>Salvar produto</button></form>
 <p id="am" role="status"></p><div id="al"></div>
@@ -232,11 +232,15 @@ $('adm').addEventListener('click',e=>{
   if(d.del){prods.splice(+d.del,1);fp.reset();el('i').value=''}else db.deps.splice(+d.dd,1);save()}
 });
 $('login').onsubmit=e=>{e.preventDefault();const f=e.target.elements;
- if(f.u.value.trim()==='Maiane.rodrigues'&&f.s.value==='12345'){$('login').hidden=true;$('panel').hidden=false;e.target.reset();admin()}else{f.s.value='';f.s.placeholder='Usuário ou senha incorretos'}};
+ if(f.u.value.trim().toLowerCase()==='maiane.rodrigues'&&f.s.value.trim()==='12345'){$('lm').textContent='';$('login').hidden=true;$('panel').hidden=false;e.target.reset();admin()}else{f.s.value='';$('lm').textContent='Usuário ou senha incorretos.'}};
 const route=()=>{if(location.hash==='#admin'&&!$('adm').open)$('adm').showModal()};
 $('adm').onclose=()=>{$('login').hidden=false;$('panel').hidden=true;location.hash='top'};
 $('sair').onclick=()=>$('adm').close();
-addEventListener('hashchange',route);route();info();
+addEventListener('hashchange',route);
+document.querySelector('a[href="#admin"]').onclick=e=>{e.preventDefault();$('adm').showModal()};
+// envia os formulários mesmo onde o navegador bloqueia o envio nativo
+addEventListener('click',e=>{const b=e.target.closest('form button');if(!b)return;e.preventDefault();if(b.form.reportValidity())b.form.dispatchEvent(new Event('submit',{cancelable:true}))});
+route();info();
 
 if(window.gsap&&!matchMedia('(prefers-reduced-motion: reduce)').matches){
  gsap.registerPlugin(ScrollTrigger);
